@@ -2,3 +2,5 @@ node_modules/
 dist/
 server/
 *.vsix
+out/
+.vscode-test/

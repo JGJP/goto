@@ -15,7 +15,7 @@ from LSP.plugin import LspPlugin, OnPreStartContext, PluginStartError
 from LSP.plugin.goto import LspSymbolDeclarationCommand, LspSymbolDefinitionCommand
 
 # The goto-lsp release this package downloads.
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.1.1"
 RELEASE_URL = "https://github.com/JGJP/goto/releases/download/v{version}/goto-lsp-{target}.{ext}"
 
 # Mirrors GOTO_RE in server/src/parse.rs

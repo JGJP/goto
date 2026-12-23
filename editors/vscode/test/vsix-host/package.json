@@ -1,0 +1,6 @@
+{
+  "name": "goto-vsix-test-host",
+  "publisher": "test",
+  "version": "0.0.0",
+  "engines": { "vscode": "*" }
+}

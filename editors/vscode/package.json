@@ -2,7 +2,7 @@
   "name": "goto",
   "displayName": "GOTO",
   "description": "Portals in your comments: GOTO comments sharing an id, in any file or language, link into a ring you can jump around.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "jgjp",
   "license": "MIT",
   "repository": {
@@ -71,16 +71,20 @@
     "build": "tsc --noEmit && esbuild src/extension.ts --bundle --outfile=dist/extension.js --platform=node --format=cjs --external:vscode --minify",
     "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --platform=node --format=cjs --external:vscode --sourcemap --watch",
     "typecheck": "tsc --noEmit",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "test": "pnpm run build && tsc -p test && esbuild test/suite/*.ts --outdir=out/test --platform=node --format=cjs && node test/run.mjs"
   },
   "dependencies": {
     "vscode-languageclient": "^12.0.0"
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.8",
     "@types/vscode": "~1.91.0",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
     "typescript": "^7.1.2"
   },
   "packageManager": "pnpm@12.27.0"

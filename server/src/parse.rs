@@ -64,7 +64,7 @@ pub fn parse(text: &str) -> Vec<Goto> {
                 utf16_len(prefix.trim_end())
             },
             line_end: utf16_len(line),
-            last_line: i + 1 == lines.len(),
+            last_line: i + 1 == lines.len() && !text.ends_with('\n'),
         });
     }
     out
@@ -116,6 +116,8 @@ mod tests {
         assert_eq!((g.cut_start, g.tag_start, g.line_end), (6, 11, 18));
         let g = &parse("    // GOTO: x\nnext")[0];
         assert_eq!((g.cut_start, g.last_line), (0, false));
+        assert!(!parse("a\n// GOTO: x\n")[0].last_line, "a trailing newline is a line to join");
+        assert!(parse("a\n// GOTO: x")[0].last_line);
         assert!(parse("{/* GOTO: x */}")[0].cut_start == 0);
     }
 

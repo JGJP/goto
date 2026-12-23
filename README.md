@@ -57,7 +57,7 @@ Install [LSP](https://packagecontrol.io/packages/LSP), then **LSP-goto** from Pa
 
 ### Zed
 
-Install the **GOTO** extension. The server downloads on first start, unless `goto-lsp` is on your `PATH`. It runs alongside your other language servers; if you've set `language_servers` for a language without `"..."`, add `"goto-lsp"` to that list.
+Install the **GOTO** extension (`goto-lsp`). The server downloads on first start, unless `goto-lsp` is on your `PATH`. It runs alongside your other language servers; if you've set `language_servers` for a language without `"..."`, add `"goto-lsp"` to that list.
 
 ### Helix
 

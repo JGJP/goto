@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Deleting a GOTO on the last line no longer leaves an empty line behind.
+
 ## 0.1.0
 
 - Initial release: ring navigation, references, workspace symbols, id completion, dead GOTO diagnostics and code actions, bundled `goto-lsp` server.
