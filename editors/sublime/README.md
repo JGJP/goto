@@ -22,7 +22,7 @@ On a GOTO line:
 - LSP: Find References lists the whole ring.
 - An unpaired GOTO gets a warning, with code actions to remove it or delete a whole ring.
 
-To cycle with F12 / Cmd+Shift+F12 (Ctrl+Shift+F12 on Windows and Linux) on GOTO lines only, open **Preferences: LSP-goto Key Bindings** and copy the commented bindings into your user key bindings.
+To cycle with F12 / Cmd+Shift+F12 (Ctrl+Shift+F12 on Windows and Linux) on GOTO lines only, open **Preferences: LSP-goto Key Bindings** and copy the example bindings into your user key bindings.
 
 ## Settings
 
