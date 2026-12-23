@@ -1,0 +1,87 @@
+{
+  "name": "goto",
+  "displayName": "GOTO",
+  "description": "Portals in your comments: GOTO comments sharing an id, in any file or language, link into a ring you can jump around.",
+  "version": "0.1.0",
+  "publisher": "jgjp",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JGJP/goto"
+  },
+  "bugs": "https://github.com/JGJP/goto/issues",
+  "homepage": "https://github.com/JGJP/goto#readme",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "goto",
+    "comments",
+    "navigation",
+    "portal",
+    "lsp"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "goto.next",
+        "title": "Next in Ring",
+        "category": "GOTO"
+      },
+      {
+        "command": "goto.previous",
+        "title": "Previous in Ring",
+        "category": "GOTO"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "goto.next",
+        "key": "f12",
+        "when": "editorTextFocus && goto.onComment"
+      },
+      {
+        "command": "goto.previous",
+        "key": "ctrl+shift+f12",
+        "mac": "cmd+shift+f12",
+        "when": "editorTextFocus && goto.onComment"
+      }
+    ],
+    "configuration": {
+      "title": "GOTO",
+      "properties": {
+        "goto.serverPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Path to the goto-lsp binary. Defaults to the bundled server, then goto-lsp on PATH."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/extension.ts --bundle --outfile=dist/extension.js --platform=node --format=cjs --external:vscode --minify",
+    "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --platform=node --format=cjs --external:vscode --sourcemap --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

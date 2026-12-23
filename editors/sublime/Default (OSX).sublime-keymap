@@ -1,0 +1,9 @@
+[
+	// Only on GOTO lines, so F12 stays Goto Definition everywhere else
+	{ "keys": ["f12"], "command": "lsp_goto_next", "context": [
+		{ "key": "goto.on_goto_line", "operator": "equal", "operand": true }
+	]},
+	{ "keys": ["super+shift+f12"], "command": "lsp_goto_previous", "context": [
+		{ "key": "goto.on_goto_line", "operator": "equal", "operand": true }
+	]},
+]

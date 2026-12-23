@@ -1,0 +1,12 @@
+[
+	{ "caption": "LSP-goto: Next in Ring", "command": "lsp_goto_next" },
+	{ "caption": "LSP-goto: Previous in Ring", "command": "lsp_goto_previous" },
+	{
+		"caption": "Preferences: LSP-goto Settings",
+		"command": "edit_settings",
+		"args": {
+			"base_file": "${packages}/LSP-goto/LSP-goto.sublime-settings",
+			"default": "// Settings in here override those in \"LSP-goto/LSP-goto.sublime-settings\"\n{\n\t$0\n}\n"
+		}
+	},
+]

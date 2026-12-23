@@ -1,0 +1,23 @@
+id = "goto"
+name = "GOTO"
+version = "0.1.0"
+schema_version = 1
+authors = ["J Garcia"]
+description = "Portals in your comments: GOTO comments sharing an id form a ring you can jump around."
+repository = "https://github.com/JGJP/goto"
+
+[language_servers.goto-lsp]
+name = "GOTO"
+languages = [
+    # Built into Zed
+    "Rust", "TypeScript", "TSX", "JavaScript", "Python", "Go", "C", "C++",
+    "JSON", "JSONC", "YAML", "Markdown", "CSS", "Shell Script", "Diff", "Env",
+    "Git Commit", "Go Mod", "Go Work",
+    # Provided by extensions (in-tree or registry); ignored when not installed
+    "HTML", "Proto", "GLSL", "TOML", "Lua", "Ruby", "ERB", "HTML+ERB", "PHP",
+    "Elixir", "HEEx", "Java", "Kotlin", "Swift", "Dart", "Scala", "Haskell", "Zig",
+    "Svelte", "Vue.js", "Astro", "Dockerfile", "Docker Compose", "Make", "SQL",
+    "HCL", "Terraform", "Nix", "OCaml", "Clojure", "Erlang", "Gleam", "CSharp",
+    "FSharp", "Elm", "R", "Julia", "Perl", "Fish", "Nu", "XML", "GraphQL", "Prisma",
+    "SCSS", "SASS", "Solidity", "PowerShell", "LaTeX", "Typst", "Odin", "Groovy",
+]

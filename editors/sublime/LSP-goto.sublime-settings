@@ -1,0 +1,5 @@
+{
+	// "${goto_lsp}" is the server this package downloads. Set ["goto-lsp"] to use one on your PATH.
+	"command": ["${goto_lsp}"],
+	"selector": "source | text",
+}

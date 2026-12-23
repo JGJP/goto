@@ -1,0 +1,7 @@
+**
+!dist/extension.js
+!server/**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
