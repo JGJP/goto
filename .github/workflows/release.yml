@@ -68,17 +68,25 @@ jobs:
           path: editors/vscode/*.vsix
 
   sublime:
+    # Package Control installs LSP-goto from its own repo, so mirror editors/sublime there
     runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.SUBLIME_REPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - run: cd editors/sublime && zip -r ../../LSP-goto.sublime-package .
-      - uses: actions/upload-artifact@v4
+        if: env.TOKEN != ''
         with:
-          name: sublime
-          path: LSP-goto.sublime-package
+          fetch-depth: 0
+      - if: env.TOKEN != ''
+        run: |
+          git subtree split --prefix editors/sublime -b lsp-goto
+          remote=https://x-access-token:$TOKEN@github.com/JGJP/LSP-goto.git
+          git push "$remote" lsp-goto:main
+          git tag -f ${{ github.ref_name }} lsp-goto
+          git push "$remote" ${{ github.ref_name }}
 
   release:
-    needs: [server, vscode, sublime]
+    needs: [server, vscode]
     runs-on: ubuntu-latest
     env:
       VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -87,7 +95,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - run: gh release create ${{ github.ref_name }} --repo ${{ github.repository }} --generate-notes artifacts/server-*/goto-lsp-* artifacts/sublime/*
+      - run: gh release create ${{ github.ref_name }} --repo ${{ github.repository }} --generate-notes artifacts/server-*/goto-lsp-*
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Publish to VS Code Marketplace

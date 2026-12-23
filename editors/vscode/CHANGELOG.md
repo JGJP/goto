@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- No changes to the VS Code extension.
+
 ## 0.1.1
 
 - Deleting a GOTO on the last line no longer leaves an empty line behind.

@@ -1,0 +1,43 @@
+[
+	{
+		"id": "preferences",
+		"children": [
+			{
+				"caption": "Package Settings",
+				"mnemonic": "P",
+				"id": "package-settings",
+				"children": [
+					{
+						"caption": "LSP",
+						"id": "lsp-settings",
+						"children": [
+							{
+								"caption": "Servers",
+								"id": "lsp-servers",
+								"children": [
+									{
+										"caption": "LSP-goto",
+										"command": "edit_settings",
+										"args": {
+											"base_file": "${packages}/LSP-goto/LSP-goto.sublime-settings",
+											"default": "// Settings in here override those in \"LSP-goto/LSP-goto.sublime-settings\"\n\n{\n\t$0\n}\n"
+										}
+									},
+									{
+										"caption": "LSP-goto Key Bindings",
+										"command": "edit_settings",
+										"args": {
+											"base_file": "${packages}/LSP-goto/Default ($platform).sublime-keymap",
+											"user_file": "${packages}/User/Default ($platform).sublime-keymap",
+											"default": "[\n\t$0\n]\n"
+										}
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+]

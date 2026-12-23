@@ -2,7 +2,7 @@
   "name": "goto",
   "displayName": "GOTO",
   "description": "Portals in your comments: GOTO comments sharing an id, in any file or language, link into a ring you can jump around.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "jgjp",
   "license": "MIT",
   "repository": {

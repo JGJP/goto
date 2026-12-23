@@ -1,6 +1,6 @@
 id = "goto-lsp"
 name = "GOTO"
-version = "0.1.1"
+version = "0.1.2"
 schema_version = 1
 authors = ["J Garcia"]
 description = "Portals in your comments: GOTO comments sharing an id form a ring you can jump around."

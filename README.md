@@ -53,7 +53,7 @@ vim.keymap.set("n", "[g", "<cmd>GotoPrev<cr>")
 
 ### Sublime Text
 
-Install [LSP](https://packagecontrol.io/packages/LSP), then **LSP-goto** from Package Control. The server downloads on first start. On a GOTO line, F12 jumps to the next portal and Cmd/Ctrl+Shift+F12 to the previous; elsewhere they keep their usual meaning.
+Install [LSP](https://packagecontrol.io/packages/LSP), then **LSP-goto** from Package Control. The server downloads on first start. Use the `LSP-goto: Next/Previous in Ring` commands, or LSP's Goto Definition / Declaration; **Preferences: LSP-goto Key Bindings** has F12 bindings to copy. Published from this repo to [JGJP/LSP-goto](https://github.com/JGJP/LSP-goto) on each release.
 
 ### Zed
 
