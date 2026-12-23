@@ -12,42 +12,49 @@ jobs:
     strategy:
       matrix:
         include:
-          - { target: aarch64-apple-darwin, os: macos-latest, vscode: darwin-arm64 }
-          - { target: x86_64-apple-darwin, os: macos-latest, vscode: darwin-x64 }
-          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, vscode: linux-x64 }
-          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, vscode: linux-arm64 }
-          - { target: x86_64-pc-windows-msvc, os: windows-latest, vscode: win32-x64 }
+          # both macOS targets on one runner: macOS runners often queue long enough to time out
+          - { os: macos-latest, targets: aarch64-apple-darwin x86_64-apple-darwin }
+          - { os: ubuntu-latest, targets: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, targets: aarch64-unknown-linux-musl }
+          - { os: windows-latest, targets: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - if: contains(matrix.target, 'musl')
+      - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
-      - run: rustup target add ${{ matrix.target }}
-      - run: cargo build --locked --release --target ${{ matrix.target }}
-        working-directory: server
-      - name: Archive
+      - name: Build
         shell: bash
+        working-directory: server
         run: |
-          dir=server/target/${{ matrix.target }}/release
-          if [[ "${{ matrix.target }}" == *windows* ]]; then
-            7z a goto-lsp-${{ matrix.target }}.zip ./$dir/goto-lsp.exe
-          else
-            tar -czf goto-lsp-${{ matrix.target }}.tar.gz -C $dir goto-lsp
-          fi
+          for target in ${{ matrix.targets }}; do
+            rustup target add "$target"
+            cargo build --locked --release --target "$target"
+            dir=target/$target/release
+            if [[ "$target" == *windows* ]]; then
+              7z a "../goto-lsp-$target.zip" "./$dir/goto-lsp.exe"
+            else
+              tar -czf "../goto-lsp-$target.tar.gz" -C "$dir" goto-lsp
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: server-${{ matrix.vscode }}
+          name: server-${{ matrix.os }}
           path: |
             goto-lsp-*
-            server/target/${{ matrix.target }}/release/goto-lsp
-            server/target/${{ matrix.target }}/release/goto-lsp.exe
+            server/target/*/release/goto-lsp
+            server/target/*/release/goto-lsp.exe
 
   vscode:
     needs: server
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        vscode: [darwin-arm64, darwin-x64, linux-x64, linux-arm64, win32-x64]
+        include:
+          - { vscode: darwin-arm64, target: aarch64-apple-darwin }
+          - { vscode: darwin-x64, target: x86_64-apple-darwin }
+          - { vscode: linux-x64, target: x86_64-unknown-linux-musl }
+          - { vscode: linux-arm64, target: aarch64-unknown-linux-musl }
+          - { vscode: win32-x64, target: x86_64-pc-windows-msvc }
     defaults:
       run:
         working-directory: editors/vscode
@@ -58,10 +65,11 @@ jobs:
           package_json_file: editors/vscode/package.json
       - uses: actions/download-artifact@v4
         with:
-          name: server-${{ matrix.vscode }}
+          pattern: server-*
+          merge-multiple: true
           path: artifact
       - run: pnpm install --frozen-lockfile
-      - run: node scripts/package.mjs ${{ matrix.vscode }} "$(find ../../artifact/server -name 'goto-lsp*' -type f)"
+      - run: node scripts/package.mjs ${{ matrix.vscode }} "$(find ../../artifact/server/target/${{ matrix.target }} -name 'goto-lsp*' -type f)"
       - uses: actions/upload-artifact@v4
         with:
           name: vsix-${{ matrix.vscode }}
