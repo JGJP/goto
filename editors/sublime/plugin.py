@@ -15,7 +15,7 @@ from LSP.plugin import LspPlugin, OnPreStartContext, PluginStartError
 from LSP.plugin.goto import LspSymbolDeclarationCommand, LspSymbolDefinitionCommand
 
 # The goto-lsp release this package downloads.
-SERVER_VERSION = "0.1.3"
+SERVER_VERSION = "0.1.4"
 RELEASE_URL = "https://github.com/JGJP/goto/releases/download/v{version}/goto-lsp-{target}.{ext}"
 
 # Mirrors GOTO_RE in server/src/parse.rs
@@ -59,20 +59,17 @@ class Goto(LspPlugin):
         binary.chmod(0o755)
 
 
-class _GotoSession:
-    session_name = "LSP-goto"
-
-    # LSP picks the best-scoring session regardless of session_name; only ask goto-lsp
-    def best_session(self, capability, point=None):
-        return self.session_by_name(self.session_name)
-
-
-class LspGotoNextCommand(_GotoSession, LspSymbolDefinitionCommand):
+class LspGotoNextCommand(LspSymbolDefinitionCommand):
     fallback_command = ""
 
+    # LSP picks the best-scoring session; only ask goto-lsp
+    def best_session(self, capability, point=None):
+        return self.session_by_name()
 
-class LspGotoPreviousCommand(_GotoSession, LspSymbolDeclarationCommand):
-    pass
+
+class LspGotoPreviousCommand(LspSymbolDeclarationCommand):
+    def best_session(self, capability, point=None):
+        return self.session_by_name()
 
 
 class GotoContextListener(sublime_plugin.EventListener):

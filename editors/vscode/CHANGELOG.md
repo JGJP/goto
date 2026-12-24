@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- No changes to the VS Code extension.
+
 ## 0.1.3
 
 - No changes to the VS Code extension.
