@@ -25,7 +25,9 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   const updateContext = (editor = vscode.window.activeTextEditor) => {
-    const onComment = !!editor && GOTO_RE.test(editor.document.lineAt(editor.selection.active.line).text);
+    const match = editor && GOTO_RE.exec(editor.document.lineAt(editor.selection.active.line).text);
+    // only on the comment itself, so F12 on code before a trailing comment still goes to its definition
+    const onComment = !!match && editor.selection.active.character >= match.index;
     vscode.commands.executeCommand('setContext', 'goto.onComment', onComment);
   };
 

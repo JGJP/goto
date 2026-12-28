@@ -79,7 +79,7 @@ suite('GOTO', () => {
   });
 
   test('goto.next and goto.previous cycle the ring', async () => {
-    await openAt('app.ts', 4);
+    await openAt('app.ts', 4, 12);
     const visited = [];
     for (let i = 0; i < 3; i++) {
       await vscode.commands.executeCommand('goto.next');
@@ -99,10 +99,14 @@ suite('GOTO', () => {
     await openAt('app.ts', 0);
     await vscode.commands.executeCommand('goto.next');
     assert.equal(where(), 'app.ts:0', 'no-op off a GOTO line');
+
+    await openAt('app.ts', 4);
+    await vscode.commands.executeCommand('goto.next');
+    assert.equal(where(), 'app.ts:4', 'no-op on code before a trailing GOTO comment');
   });
 
-  test('F12 cycles on a GOTO line and is Go to Definition elsewhere', async () => {
-    await openAt('app.ts', 4);
+  test('F12 cycles on a GOTO comment and is Go to Definition elsewhere', async () => {
+    await openAt('app.ts', 4, 12);
     await press('F12');
     await until('F12 to routes.py:1', () => where() === 'routes.py:1', 5000);
     await press('F12');
@@ -111,24 +115,27 @@ suite('GOTO', () => {
     await press('F12', { mod: true, shift: true });
     await until('Mod+Shift+F12 back to routes.py:1', () => where() === 'routes.py:1', 5000);
 
-    // `helper()` on a plain line: F12 must reach the TypeScript definition, not goto.next
-    await openAt('app.ts', 7, 21);
-    await until(
-      'F12 to the definition of helper',
-      async () => {
-        if (where() === 'app.ts:7') await press('F12');
-        await sleep(500);
-        return where() === 'app.ts:0';
-      },
-      30_000,
-    );
+    // `helper()` on a plain line, and before a trailing GOTO comment: F12 must reach the
+    // TypeScript definition, not goto.next
+    for (const line of [7, 4]) {
+      await openAt('app.ts', line, line === 7 ? 21 : 0);
+      await until(
+        `F12 from line ${line} to the definition of helper`,
+        async () => {
+          if (where() === `app.ts:${line}`) await press('F12');
+          await sleep(500);
+          return where() === 'app.ts:0';
+        },
+        30_000,
+      );
+    }
   });
 
   test('Go to Definition includes the next portal', async () => {
     const results = await vscode.commands.executeCommand<(vscode.Location | vscode.LocationLink)[]>(
       'vscode.executeDefinitionProvider',
       uri('app.ts'),
-      new vscode.Position(4, 3),
+      new vscode.Position(4, 12),
     );
     const targets = results.map((r) =>
       'targetUri' in r ? `${path.basename(r.targetUri.fsPath)}:${r.targetRange.start.line}` : `${path.basename(r.uri.fsPath)}:${r.range.start.line}`,

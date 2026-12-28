@@ -60,7 +60,11 @@ fn uri(path: &Path) -> String {
 }
 
 fn at(path: &Path, line: u32) -> Value {
-    json!({"textDocument": {"uri": uri(path)}, "position": {"line": line, "character": 0}})
+    at_col(path, line, 0)
+}
+
+fn at_col(path: &Path, line: u32, character: u32) -> Value {
+    json!({"textDocument": {"uri": uri(path)}, "position": {"line": line, "character": character}})
 }
 
 fn target(loc: &Value) -> (String, u64) {
@@ -100,11 +104,11 @@ fn cycles_references_actions_and_diagnostics() {
     client.notify("initialized", json!({}));
 
     // [0] comes first, then unindexed by file and line: a.ts:2 -> a.ts:1 -> b.py:0 -> a.ts:2
-    let next = client.request("textDocument/definition", at(&a, 2));
+    let next = client.request("textDocument/definition", at_col(&a, 2, 10));
     assert_eq!(target(&next), (uri(&a), 1));
     let next = client.request("textDocument/definition", at(&a, 1));
     assert_eq!(target(&next), (uri(&b), 0));
-    let prev = client.request("textDocument/declaration", at(&a, 2));
+    let prev = client.request("textDocument/declaration", at_col(&a, 2, 10));
     assert_eq!(target(&prev), (uri(&b), 0));
     assert_eq!(
         client.request("textDocument/definition", at(&a, 0)),

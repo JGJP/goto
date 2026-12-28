@@ -52,7 +52,7 @@ fn main() -> Result<(), Box<dyn Error + Sync + Send>> {
         workspace_symbol_provider: Some(OneOf::Left(true)),
         code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
         completion_provider: Some(CompletionOptions {
-            trigger_characters: Some(vec![":".into(), " ".into()]),
+            trigger_characters: Some(vec![":".into()]),
             ..Default::default()
         }),
         workspace: Some(WorkspaceServerCapabilities {
@@ -284,8 +284,14 @@ impl Server {
         ring
     }
 
-    fn goto_at(&self, key: &str, line: u32) -> Option<&Goto> {
+    fn goto_on_line(&self, key: &str, line: u32) -> Option<&Goto> {
         self.gotos_in(key).iter().find(|g| g.line == line)
+    }
+
+    /// The goto under the cursor; code before a trailing comment is left to other servers.
+    fn goto_at(&self, key: &str, pos: Position) -> Option<&Goto> {
+        self.goto_on_line(key, pos.line)
+            .filter(|g| pos.character >= g.start)
     }
 
     fn set_open(&mut self, key: String, text: String) {
@@ -440,7 +446,7 @@ impl Server {
         let Some((k, pos)) = Self::position(r) else {
             return Value::Null;
         };
-        let Some(id) = self.goto_at(&k, pos.line).map(|g| g.id.clone()) else {
+        let Some(id) = self.goto_at(&k, pos).map(|g| g.id.clone()) else {
             return Value::Null;
         };
         if self.ring(&id).len() <= 1 {
@@ -465,7 +471,7 @@ impl Server {
         let Some((k, pos)) = Self::position(r) else {
             return Value::Null;
         };
-        let Some(g) = self.goto_at(&k, pos.line) else {
+        let Some(g) = self.goto_at(&k, pos) else {
             return Value::Null;
         };
         let locations: Vec<_> = self
@@ -512,7 +518,7 @@ impl Server {
             return Value::Null;
         };
         let k = key(&p.text_document.uri);
-        let Some(g) = self.goto_at(&k, p.range.start.line) else {
+        let Some(g) = self.goto_on_line(&k, p.range.start.line) else {
             return json!([]);
         };
         let counts = self.counts();

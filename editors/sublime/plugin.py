@@ -1,83 +1,99 @@
 from __future__ import annotations
 
-import io
-import platform
 import re
-import shutil
-import tarfile
-import urllib.request
-import zipfile
-from pathlib import Path
 
 import sublime
 import sublime_plugin
-from LSP.plugin import LspPlugin, OnPreStartContext, PluginStartError
-from LSP.plugin.goto import LspSymbolDeclarationCommand, LspSymbolDefinitionCommand
+from LSP.plugin import (
+    LspPlugin,
+    LspTextCommand,
+    OnPreStartContext,
+    PluginStartError,
+    Request,
+    text_document_position_params,
+)
+from lsp_utils import (
+    InstallDirectory,
+    PlatformAssets,
+    UnsupportedPlatformError,
+    download_and_extract_github_asset,
+    select_platform_asset,
+)
 
 # The goto-lsp release this package downloads.
-SERVER_VERSION = "0.1.4"
-RELEASE_URL = "https://github.com/JGJP/goto/releases/download/v{version}/goto-lsp-{target}.{ext}"
+SERVER_VERSION = "0.1.5"
+REPOSITORY = "JGJP/goto"
+TARGETS: PlatformAssets = {
+    "linux-arm64": "aarch64-unknown-linux-musl",
+    "linux-x64": "x86_64-unknown-linux-musl",
+    "osx-arm64": "aarch64-apple-darwin",
+    "osx-x64": "x86_64-apple-darwin",
+    "windows-x64": "x86_64-pc-windows-msvc",
+}
+IS_WINDOWS = sublime.platform() == "windows"
+BINARY_NAME = "goto-lsp.exe" if IS_WINDOWS else "goto-lsp"
 
 # Mirrors GOTO_RE in server/src/parse.rs
-GOTO_LINE = re.compile(r"(?://+|/\*+|\*+|#+|<!--|--+|;+|%+|<%--)[ \t]*GOTO\b(?:\[\d+\])?[ \t]*:?[ \t]*\S")
-
-
-def _target() -> tuple[str, str]:
-    arch = "aarch64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
-    if sublime.platform() == "osx":
-        return arch + "-apple-darwin", "tar.gz"
-    if sublime.platform() == "windows":
-        return "x86_64-pc-windows-msvc", "zip"
-    return arch + "-unknown-linux-musl", "tar.gz"
+GOTO_COMMENT = re.compile(r"(?://+|/\*+|\*+|#+|<!--|--+|;+|%+|<%--)[ \t]*GOTO\b(?:\[\d+\])?[ \t]*:?[ \t]*\S")
 
 
 class Goto(LspPlugin):
     @classmethod
-    def binary(cls) -> Path:
-        name = "goto-lsp.exe" if sublime.platform() == "windows" else "goto-lsp"
-        return cls.plugin_storage_path / SERVER_VERSION / name
-
-    @classmethod
     def on_pre_start_async(cls, context: OnPreStartContext) -> None:
-        binary = cls.binary()
-        context.variables["goto_lsp"] = str(binary)
-        if context.configuration.command != ["${goto_lsp}"] or binary.exists():
+        if not any("${goto_lsp}" in arg for arg in context.configuration.command):
             return
-        target, ext = _target()
-        url = RELEASE_URL.format(version=SERVER_VERSION, target=target, ext=ext)
         try:
-            with urllib.request.urlopen(url) as response:
-                data = io.BytesIO(response.read())
-        except OSError as e:
-            raise PluginStartError("Could not download goto-lsp from {}: {}".format(url, e))
-        shutil.rmtree(str(cls.plugin_storage_path), ignore_errors=True)
-        binary.parent.mkdir(parents=True)
-        if ext == "zip":
-            zipfile.ZipFile(data).extractall(str(binary.parent))
-        else:
-            tarfile.open(fileobj=data).extractall(str(binary.parent))
-        binary.chmod(0o755)
+            target = select_platform_asset(TARGETS)
+        except UnsupportedPlatformError:
+            raise PluginStartError(
+                'No prebuilt goto-lsp for this system; set "command" to a goto-lsp you built.'
+            ) from None
+        archive = "goto-lsp-{}.{}".format(target, "zip" if IS_WINDOWS else "tar.gz")
+        install_dir = InstallDirectory(cls.plugin_storage_path, "server", SERVER_VERSION, archive)
+        server_dir = install_dir.install(
+            lambda path: download_and_extract_github_asset(
+                REPOSITORY, "v" + SERVER_VERSION, archive, path, executables=[BINARY_NAME]
+            )
+        )
+        context.variables["goto_lsp"] = str(server_dir / BINARY_NAME)
 
 
-class LspGotoNextCommand(LspSymbolDefinitionCommand):
-    fallback_command = ""
+class LspGotoNextCommand(LspTextCommand):
+    method = "textDocument/definition"
 
-    # LSP picks the best-scoring session; only ask goto-lsp
-    def best_session(self, capability, point=None):
-        return self.session_by_name()
+    def run(self, edit: sublime.Edit) -> None:
+        session = self.session_by_name(self.session_name)
+        sel = self.view.sel()
+        if not session or not sel:
+            return
+        params = text_document_position_params(self.view, sel[0].b)
+        session.send_request(Request(self.method, params, self.view), self._on_result)
+
+    def _on_result(self, location) -> None:
+        window = self.view.window()
+        if not window:
+            return
+        if not location:
+            window.status_message("No other GOTO in this ring")
+            return
+        self.view.run_command("add_jump_record", {"selection": [(r.a, r.b) for r in self.view.sel()]})
+        window.run_command("lsp_open_location", {"location": location, "session_name": self.session_name})
 
 
-class LspGotoPreviousCommand(LspSymbolDeclarationCommand):
-    def best_session(self, capability, point=None):
-        return self.session_by_name()
+class LspGotoPreviousCommand(LspGotoNextCommand):
+    method = "textDocument/declaration"
 
 
 class GotoContextListener(sublime_plugin.EventListener):
     def on_query_context(self, view, key, operator, operand, match_all):
-        if key != "goto.on_goto_line":
+        if key != "goto.on_goto_comment":
             return None
-        sel = view.sel()
-        hit = bool(sel) and bool(GOTO_LINE.search(view.substr(view.line(sel[0].b))))
+        hit = False
+        if sel := view.sel():
+            line = view.line(sel[0].b)
+            m = GOTO_COMMENT.search(view.substr(line))
+            # only on the comment itself, so F12 on code before a trailing comment still works
+            hit = bool(m) and sel[0].b - line.begin() >= m.start()
         if operator == sublime.OP_EQUAL:
             return hit == bool(operand)
         if operator == sublime.OP_NOT_EQUAL:

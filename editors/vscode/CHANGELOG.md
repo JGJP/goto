@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- F12 and Go to Definition only cycle when the cursor is on the GOTO comment, so code before a trailing comment keeps its normal definition.
+- Completion no longer triggers on every space.
+
 ## 0.1.4
 
 - No changes to the VS Code extension.

@@ -2,4 +2,6 @@
 	// "${goto_lsp}" is the server this package downloads. Set ["goto-lsp"] to use one on your PATH.
 	"command": ["${goto_lsp}"],
 	"selector": "source | text",
+	// GOTO ids are only completed inside comments
+	"auto_complete_selector": "comment",
 }

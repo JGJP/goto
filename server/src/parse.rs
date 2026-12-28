@@ -10,6 +10,8 @@ pub struct Goto {
     pub line: u32,
     pub tag_start: u32,
     pub tag_end: u32,
+    /// Where the comment starts, or 0 when it is alone on its line.
+    pub start: u32,
     /// Where deleting this goto starts: 0 when the comment is alone on its line, otherwise
     /// the end of the code before it.
     pub cut_start: u32,
@@ -58,6 +60,7 @@ pub fn parse(text: &str) -> Vec<Goto> {
             line: i as u32,
             tag_start: utf16_len(&line[..tag.start()]),
             tag_end: utf16_len(&line[..tag.end()]),
+            start: if alone { 0 } else { utf16_len(prefix) },
             cut_start: if alone {
                 0
             } else {
@@ -113,10 +116,16 @@ mod tests {
     #[test]
     fn cut_range_keeps_code_before_trailing_comment() {
         let g = &parse("foo();  // GOTO: x")[0];
-        assert_eq!((g.cut_start, g.tag_start, g.line_end), (6, 11, 18));
+        assert_eq!(
+            (g.cut_start, g.start, g.tag_start, g.line_end),
+            (6, 8, 11, 18)
+        );
         let g = &parse("    // GOTO: x\nnext")[0];
         assert_eq!((g.cut_start, g.last_line), (0, false));
-        assert!(!parse("a\n// GOTO: x\n")[0].last_line, "a trailing newline is a line to join");
+        assert!(
+            !parse("a\n// GOTO: x\n")[0].last_line,
+            "a trailing newline is a line to join"
+        );
         assert!(parse("a\n// GOTO: x")[0].last_line);
         assert!(parse("{/* GOTO: x */}")[0].cut_start == 0);
     }
